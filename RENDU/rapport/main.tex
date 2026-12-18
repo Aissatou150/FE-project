@@ -1,0 +1,102 @@
+% =====================================================================
+%  Dossier final de Finance empirique (AMSE, M1 Finance, 2026-2027)
+%  Compilation : latexmk -pdf main.tex   (ou pdflatex, biber, pdflatex x2)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Langue et police ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Mise en page ----------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.04}
+\usepackage{parskip}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+% ---------- Mathématiques, tableaux, figures ----------
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,},group-separator={\,},detect-all}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{pdflscape}
+\usepackage{adjustbox}
+
+% ---------- Bibliographie ----------
+\usepackage{csquotes}
+\usepackage[style=authoryear,backend=biber,maxcitenames=2,maxbibnames=10,uniquelist=false,giveninits=true,dashed=false]{biblatex}
+\addbibresource{refs.bib}
+\DefineBibliographyStrings{french}{andothers={et al\adddot}}
+\AtBeginDocument{\renewcommand*{\mkbibnamefamily}[1]{#1}}
+
+% ---------- Liens ----------
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{figure}{figure}{figures}
+\crefname{table}{tableau}{tableaux}
+\crefname{section}{section}{sections}
+\crefname{appendix}{annexe}{annexes}
+\newcommand{\creflastconjunction}{ et }
+\newcommand{\crefpairconjunction}{ et }
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+% ---------- Paramètres de l'étude (à modifier ici uniquement) ----------
+\input{parametres}
+
+% ---------- Utilitaires ----------
+\makeatletter
+% Cadre d'attente affiché tant qu'un fichier de résultats n'existe pas.
+\newcommand{\figure@attente}[1]{%
+  \fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\small\ttfamily fichier attendu : \detokenize{#1}}}}
+% Figure : inclut le fichier s'il existe, sinon affiche un cadre d'attente.
+\newcommand{\inclurefig}[2][width=\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[#1]{#2}}{\figure@attente{figures/#2}}}
+% Tableau : inclut tableaux/xxx.tex s'il existe, sinon cadre d'attente.
+\newcommand{\inclureTableau}[1]{%
+  \IfFileExists{tableaux/#1}{\adjustbox{max width=\linewidth}{\input{tableaux/#1}}}{\figure@attente{tableaux/#1}}}
+\makeatother
+% Valeur à compléter quand les résultats sont connus (en rouge pour être repérée).
+\newcommand{\Aremplir}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\input{sections/00_couverture}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01_introduction}
+\input{sections/02_litterature}
+\input{sections/03_donnees}
+\input{sections/04_methode}
+\input{sections/05_rendements_risque}
+\input{sections/06_capm_performance}
+\input{sections/07_portefeuilles}
+\input{sections/08_discussion}
+\input{sections/09_conclusion}
+
+\clearpage
+\printbibliography[heading=bibintoc,title={Références}]
+
+\input{sections/declaration_ia}
+
+\clearpage
+\appendix
+\input{sections/annexes}
+
+\end{document}

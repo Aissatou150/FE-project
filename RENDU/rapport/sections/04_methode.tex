@@ -1,0 +1,45 @@
+% ------------------------------ Méthode -------------------------------
+\section{Méthode}
+\label{sec-methode}
+
+\paragraph{Rendements et annualisation.}
+Nous utilisons des rendements simples, $R_{i,t} = P_{i,t}/P_{i,t-1} - 1$, calculés sur prix ajustés. Le rendement d'un portefeuille est alors exactement la moyenne pondérée des rendements des actifs, $R_{p,t} = \sum_i w_i R_{i,t}$, ce qui n'est pas le cas des log-rendements. Le taux sans risque quotidien est $r_{f,t} = (1 + y_{t-1}/100)^{1/252} - 1$, où $y_{t-1}$ est la valeur de \TRf{} publiée la veille, en pourcentage. Utiliser le taux de la veille garantit qu'il est connu au début de la journée. Les moyennes sont annualisées en multipliant par 252, les écarts-types et les ratios de Sharpe en multipliant par $\sqrt{252}$. Cette règle suppose des rendements non autocorrélés \parencite{lo2002}, hypothèse discutée en \cref{sec-rendements}.
+
+\paragraph{Distributions.}
+Pour chaque série nous calculons la moyenne, l'écart-type, les extrêmes, la skewness et la kurtosis. Nous rapportons la kurtosis $K$ (égale à 3 pour une loi normale) et l'excès $K - 3$. La normalité est testée par la statistique de \textcite{jarque1980}, $JB = \tfrac{T}{6}\big(S^2 + \tfrac{(K-3)^2}{4}\big)$, qui suit un $\chi^2(2)$ sous l'hypothèse nulle (seuil de 5,99 à 5\,\%).
+
+\paragraph{Risque.}
+Avec la perte $L_t = -R_t$, la VaR historique à 95\,\% est $\mathrm{VaR}_{95} = -Q_{0,05}(R)$ et l'Expected Shortfall est la perte moyenne au-delà, $\mathrm{ES}_{95} = \mathbb{E}[L_t \mid L_t \geq \mathrm{VaR}_{95}]$. Les deux sont quotidiennes et exprimées en pourcentage. Nous les comparons à leurs équivalents sous hypothèse normale, $\mathrm{VaR}^{N}_{95} = -(\mu + \sigma\,\Phi^{-1}(0{,}05))$ et $\mathrm{ES}^{N}_{95} = -\mu + \sigma\,\varphi(\Phi^{-1}(0{,}95))/0{,}05$. L'écart entre les deux versions mesure ce que la normalité fait perdre dans la queue gauche. Le drawdown maximal se calcule sur la richesse cumulée $V_t = \prod_{s \leq t}(1 + R_s)$ : $\mathrm{MDD} = \min_t \, (V_t - \max_{s\leq t} V_s)/\max_{s\leq t} V_s$.
+
+Nous testons aussi la VaR hors échantillon, de deux façons. La VaR figée est estimée une fois sur \PerEst{} et comparée aux pertes de \PerTest. Pour la VaR glissante, chaque jour, la VaR historique est recalculée sur les 250 jours précédents, puis comparée à la perte du jour. Si $x$ est le nombre de dépassements sur $T$ jours et $\hat p = x/T$, le test de \textcite{kupiec1995} compare $\hat p$ à $p = 5\,\%$ par
+\[
+LR_{uc} = -2 \ln\!\left[\frac{(1-p)^{T-x}\,p^{x}}{(1-\hat p)^{T-x}\,\hat p^{\,x}}\right] \sim \chi^2(1).
+\]
+Le test de \textcite{christoffersen1998} vérifie en plus que les dépassements sont indépendants d'un jour à l'autre.
+
+\paragraph{CAPM et facteurs.}
+Pour chaque actif, nous estimons par moindres carrés, en rendements excédentaires quotidiens,
+\[
+R_{i,t} - r_{f,t} = \alpha_i + \beta_i\,(R_{m,t} - r_{f,t}) + \varepsilon_{i,t},
+\]
+avec \TBench{} comme marché. L'alpha est annualisé en multipliant par 252. Les rendements financiers quotidiens étant hétéroscédastiques, les erreurs-types sont celles de \textcite{neweywest1987}, robustes à l'hétéroscédasticité et à l'autocorrélation. Le nombre de retards suit la règle usuelle $\lfloor 4\,(T/100)^{2/9} \rfloor$, soit 7 à 9 retards selon la période. Le modèle à trois facteurs ajoute SMB et HML, issus de la bibliothèque de Kenneth French, au facteur de marché.
+
+\paragraph{Ratios de performance.}
+Le ratio de Sharpe est $(\bar R_i - \bar r_f)/\sigma(R_i - r_f)$, le dénominateur utilisant l'écart-type des rendements excédentaires puisque $r_f$ varie dans le temps. Le ratio de Treynor divise le même excédent annualisé par $\beta_i$. Le ratio de Sortino est $(\bar R_i - \bar r_f)/\sqrt{\mathrm{LPM}_2}$, avec $\mathrm{LPM}_2 = \tfrac{1}{T}\sum_t \max(r_{f,t} - R_{i,t}, 0)^2$. La somme est divisée par le nombre total d'observations $T$ et non par le seul nombre de jours sous le seuil. Le ratio de Calmar (rendement géométrique annualisé divisé par $|\mathrm{MDD}|$), le ratio d'information par rapport à \TBench{} et le Sharpe ajusté de la skewness et de la kurtosis selon Pézier et White complètent le tableau. Ce dernier est calculé en quotidien puis annualisé, pour que le Sharpe et les moments aient la même fréquence.
+
+\paragraph{Portefeuilles.}
+Tous les portefeuilles sont investis à 100\,\% dans les quatre actifs, sans vente à découvert. Le portefeuille équipondéré (EW) attribue 25\,\% à chaque ETF. Le portefeuille de variance minimale (MinVar) résout
+\[
+\min_{w} \; w^{\top}\hat\Sigma\,w \quad \text{sous} \quad \mathbf{1}^{\top}w = 1, \;\; w_i \geq 0,
+\]
+où $\hat\Sigma$ est la matrice de covariance des rendements quotidiens de \PerEst{} uniquement. C'est notre portefeuille optimisé principal, parce qu'il n'utilise pas les rendements moyens. Sur dix ans, l'erreur-type d'un rendement moyen annualisé est de l'ordre de $\sigma/\sqrt{10}$, soit environ 6~points pour une volatilité de 20\,\%. Deux variantes complètent la comparaison. Le portefeuille de Sharpe maximal (MaxSR) maximise $w^{\top}\hat\mu / \sqrt{w^{\top}\hat\Sigma w}$ sous les mêmes contraintes, $\hat\mu$ étant le vecteur des rendements excédentaires moyens. Le portefeuille de variance minimale climat (MinVar climat) ajoute deux contraintes : $w_{\TBrun} = 0$ et $w_{\TVert} \geq 10\,\%$. La différence entre MinVar et MinVar climat mesure ce que coûte, ou rapporte, une contrainte climatique simple. Les trois programmes sont résolus par programmation quadratique (\texttt{quadprog::solve.QP}).
+
+Les poids sont calculés une seule fois, au 31 décembre 2019, puis appliqués sans réestimation de 2020 à 2025. Toute statistique servant à choisir le portefeuille vient donc de la période d'estimation, ce qui exclut le biais d'anticipation. Le portefeuille est ramené à ses poids cibles le premier jour de chaque mois ; entre deux dates, les poids dérivent avec les prix. Chaque rééquilibrage coûte 10 points de base par unité de rotation $\sum_i |w_i^{\text{cible}} - w_i^{\text{dérivé}}|$, constitution initiale comprise. Nous refaisons le calcul à 0, 25 et 50 points de base.
+
+Pour savoir si deux portefeuilles diffèrent vraiment, nous testons la différence de leurs ratios de Sharpe hors échantillon par un bootstrap par blocs circulaires de 21 jours (2\,000 tirages), dans l'esprit de \textcite{ledoitwolf2008}. Les blocs préservent l'autocorrélation et les grappes de volatilité. Enfin, tout l'exercice est refait avec un second découpage (estimation 2010--2017, test 2018--2025) pour vérifier que les conclusions ne tiennent pas à la date de coupure.
+
+\paragraph{Scénarios de transition.}
+En complément des mesures historiques, nous appliquons aux actifs et aux portefeuilles les chocs de cours à un an des quatre scénarios de \textcite{vermeulen2018}, détaillés en \cref{sec-discussion}. Nous les comparons à la VaR à 99\,\% sur un an, calculée sous hypothèse normale sur \PerEst.
+
+\paragraph{Reproductibilité.}
+Tous les calculs sont faits sous R \parencite{rcore} par le script \texttt{analyse.R}, qui repère seul son dossier, lit \texttt{donnees.csv} et ne télécharge rien. Lancé tel quel, il produit en une dizaine de secondes tous les tableaux, déjà mis en forme, et toutes les figures de ce rapport.

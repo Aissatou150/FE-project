@@ -1,0 +1,56 @@
+% ------------------------------ Annexes -------------------------------
+\section{Annexes}
+\label{sec-annexes}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+
+Les annexes ne reprennent que les tableaux cités dans le texte. Les autres sorties de \texttt{analyse.R} se trouvent dans le dossier \texttt{output/} que le script crée : corrélations par sous-période et glissantes, QQ-plots, autocorrélations et tests de Ljung--Box, drawdowns, VaR glissante, bêtas glissants et poids des portefeuilles. La corrélation entre \TBrun{} et \TVert{}, par exemple, passe de 0,64 sur \PerEst{} à 0,43 sur \PerTest{}.
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
+\captionof{table}{Rendements annuels (\%), prix ajustés}
+\label{tab-annuels}
+\footnotesize
+\inclureTableau{t_rendements_annuels.tex}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\centering
+\captionof{table}{Variation de l'alpha et du bêta à partir du 1\textsuperscript{er} janvier 2020 (régression avec variable muette, Newey--West)}
+\label{tab-rupture}
+\footnotesize
+\inclureTableau{t_rupture.tex}
+
+\bigskip
+\captionof{table}{Sharpe hors échantillon selon le coût de transaction (découpage principal)}
+\label{tab-couts}
+\footnotesize
+\inclureTableau{t_couts_principal.tex}
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ratios de performance par sous-période}
+\label{tab-ratios-sous}
+\footnotesize
+\textit{\PerEst}\par\smallskip
+\inclureTableau{t_ratios_2010_2019.tex}\par\medskip
+\textit{\PerTest}\par\smallskip
+\inclureTableau{t_ratios_2020_2025.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Découpage de robustesse (estimation 2010--2017, test 2018--2025) : performance hors échantillon, nette de coûts}
+\label{tab-oos-rob}
+\footnotesize
+\inclureTableau{t_oos_robustesse.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Découpage de robustesse : différences de Sharpe, bootstrap par blocs}
+\label{tab-boot-rob}
+\footnotesize
+\inclureTableau{t_bootstrap_robustesse.tex}
+\end{table}

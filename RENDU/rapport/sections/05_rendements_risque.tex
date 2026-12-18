@@ -1,0 +1,62 @@
+% ------------------------ Rendements et risque ------------------------
+\section{Rendements et risque}
+\label{sec-rendements}
+
+\begin{figure}[!htbp]
+\centering
+\inclurefig[width=0.8\linewidth]{fig_richesse_cumulee.pdf}
+\caption{Valeur d'un dollar investi fin 2009 (prix ajustés, échelle logarithmique). Le pointillé noir marque le début de la période de test ; les pointillés gris l'accord de Paris (12/12/2015), le creux du krach (23/03/2020), le pic de la bulle verte (08/01/2021), l'invasion de l'Ukraine (24/02/2022) et l'Inflation Reduction Act (16/08/2022).}
+\label{fig-richesse}
+\end{figure}
+
+La \cref{fig-richesse} résume seize ans en une image. Un dollar placé dans \TTech{} fin 2009 vaut environ 15~dollars fin 2025 ; placé dans \TVert{}, il vaut à peu près ce qu'il valait au départ. Les deux actifs liés à l'énergie ont passé la décennie 2010 sous le marché. Ils ne divergent nettement qu'à partir de 2020 : \TVert{} gagne 142\,\% en 2020 puis perd 24\,\%, 5\,\%, 20\,\% et 26\,\% les quatre années suivantes, tandis que \TBrun{} perd 33\,\% en 2020 avant de gagner 53\,\% en 2021 et 64\,\% en 2022 (\cref{tab-annuels} en annexe).
+
+\subsection{Distributions}
+
+\begin{table}[!htbp]
+\centering
+\caption{Statistiques descriptives des rendements quotidiens}
+\label{tab-desc}
+\small
+\inclureTableau{t_desc.tex}
+\begin{flushleft}\footnotesize
+Moyenne arithmétique et volatilité annualisées (×252 et ×$\sqrt{252}$) ; Géo. : rendement géométrique annualisé ; Min : pire rendement quotidien ; Kurt. : kurtosis non centrée (3 pour une loi normale) ; JB : statistique de Jarque--Bera, valeur critique 5,99 à 5\,\%. $N = 4\,024$ jours.
+\end{flushleft}
+\end{table}
+
+Aucune des cinq séries n'est normale (\cref{tab-desc}). La statistique de Jarque--Bera va de 3\,594 pour \TVert{} à 27\,894 pour \TBrun{}, très loin du seuil de 5,99. Le rejet vient surtout de la kurtosis : elle dépasse 10 pour \TBrun{}, \TTech{}, \TSante{} et \TBench{}. L'asymétrie est négative partout, de $-0{,}07$ pour \TTech{} à $-0{,}42$ pour \TBrun{}, ce qui signifie que les fortes baisses sont plus fréquentes que les fortes hausses de même ampleur. Le pire jour de \TBrun{} est une baisse de 20,1\,\% en mars 2020.
+
+L'écart entre les deux sous-périodes est aussi important que l'écart entre actifs. La volatilité de \TBrun{} passe de 21,6\,\% à 34,7\,\% par an, celle de \TBench{} de 14,7\,\% à 20,7\,\%. Les rendements au carré sont fortement autocorrélés (statistique de Ljung--Box à 10 retards supérieure à 2\,000 pour chaque série) : les journées agitées se suivent. La volatilité n'est donc pas constante dans le temps. Les rendements eux-mêmes ont aussi une autocorrélation significative ($Q(10)$ de 49 à 174), ce qui rend l'annualisation par $\sqrt{252}$ approximative \parencite{lo2002}. Les QQ-plots produits par le script (\texttt{output/fig\_qqplots.pdf}) montrent des queues nettement plus épaisses que celles de la loi normale.
+
+\subsection{VaR, Expected Shortfall et drawdown}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mesures de risque quotidiennes, \PerTot{} (en \% sauf ratio)}
+\label{tab-risque}
+\small
+\inclureTableau{t_risque.tex}
+\begin{flushleft}\footnotesize
+Hist. : historique ; Norm. : sous hypothèse de normalité. ES/VaR : rapport des versions historiques à 95\,\% (1,25 environ sous normalité). MDD : drawdown maximal, en \% du pic précédent ; Creux : date du point bas.
+\end{flushleft}
+\end{table}
+
+Le \cref{tab-risque} classe les actifs de la même façon quelle que soit la mesure : \TSante{} est le moins risqué, puis \TBench{} et \TTech{}, et les deux actifs énergie ferment la marche. À 95\,\%, la VaR historique de \TBrun{} (2,57\,\%) et celle de \TVert{} (2,68\,\%) sont environ 60\,\% plus élevées que celle de \TBench{} (1,65\,\%).
+
+L'hypothèse normale donne une VaR à 95\,\% correcte, et même un peu prudente. Elle échoue plus loin dans la queue. À 99\,\%, l'ES historique de \TBrun{} vaut 6,75\,\% contre 4,54\,\% sous normalité, soit une perte moyenne extrême sous-estimée d'un tiers. Le rapport ES/VaR historique, de 1,45 à 1,59 selon l'actif, dépasse partout la valeur de 1,25 attendue sous normalité. C'est la conséquence directe des kurtosis observées, et la raison pour laquelle Bâle~III a remplacé la VaR par l'ES \parencite{bcbs2019}.
+
+Le drawdown maximal sépare beaucoup plus les actifs que la VaR. \TBrun{} et \TVert{} ont perdu plus de 70\,\% de leur valeur à un moment de l'échantillon, contre 34\,\% pour \TBench{}. Les durées diffèrent aussi. La plus longue période passée sous un pic atteint 2\,698 jours de bourse pour \TVert{}, soit plus de dix ans, et 1\,938 jours pour \TBrun{}, contre 488 pour \TBench{}. Pour un investisseur, ces durées pèsent autant que la profondeur de la perte.
+
+\paragraph{La VaR calibrée sur le passé a-t-elle tenu ?}
+Le \cref{tab-var-test} confronte deux usages de la VaR à la période de test. La VaR figée est estimée une fois sur \PerEst, puis appliquée telle quelle de 2020 à 2025. Elle échoue pour quatre séries sur cinq : \TBrun{} la dépasse 10,6\,\% des jours et \TTech{} 11,1\,\%, au lieu de 5\,\%. Seul \TSante{} passe le test de Kupiec. La VaR glissante, réestimée chaque jour sur les 250 derniers jours, produit des taux d'exception compris entre 5,2\,\% et 6,1\,\%, et le test de Kupiec ne la rejette pour aucun actif. Elle a pourtant un défaut que Kupiec ne voit pas. Pour \TBrun{} et \TBench{}, le test d'indépendance de \textcite{christoffersen1998} est rejeté ($p < 0{,}001$ et $p = 0{,}003$) : les dépassements arrivent en grappes, parce que la fenêtre de 250 jours met plusieurs semaines à intégrer un changement de régime.
+
+\begin{table}[!htbp]
+\centering
+\caption{Backtest de la VaR historique à 95\,\% sur la période de test (\PerTest, 1\,508 jours)}
+\label{tab-var-test}
+\small
+\inclureTableau{t_var_test.tex}
+\begin{flushleft}\footnotesize
+Taux : part des jours où la perte dépasse la VaR (5\,\% attendus). $p$ Kupiec : test de couverture inconditionnelle ; $p$ Christoffersen : test d'indépendance des exceptions.
+\end{flushleft}
+\end{table}

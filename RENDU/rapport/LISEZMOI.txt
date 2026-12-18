@@ -1,0 +1,13 @@
+Rapport LaTeX du dossier final de Finance empirique.
+
+Compilation : make   (ou : latexmk -pdf main.tex ; ou pdflatex main, biber main, pdflatex main, pdflatex main)
+Overleaf : importer le ZIP, compilateur pdfLaTeX, bibliographie Biber (réglage par défaut).
+
+Arborescence
+  main.tex            préambule et ordre des sections
+  parametres.tex      noms des actifs, dates, nom de l'auteur (à modifier ici)
+  sections/*.tex      une section par fichier
+  refs.bib            références (vérifiées sur Crossref et sites des éditeurs)
+  figures/            figures PDF produites par analyse.R
+  tableaux/           tableaux .tex mis en forme par analyse.R (section 10), recopiés par make tableaux
+

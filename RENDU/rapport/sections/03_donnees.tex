@@ -1,0 +1,34 @@
+% ------------------------------ Données -------------------------------
+\section{Données}
+\label{sec-donnees}
+
+\paragraph{Univers.}
+Le \cref{tab-univers} présente les six séries. Les quatre actifs sont des ETF plutôt que des actions individuelles : ils existent sur toute la période, ne souffrent pas de biais de survivance et diluent le risque propre à une entreprise. \TBrun{} et \TVert{} forment le couple brun et vert. \TTech{} et \TSante{} n'ont pas de lien direct avec l'énergie. Ils apportent des bêtas différents et des corrélations imparfaites, sans lesquels l'optimisation n'aurait pas d'objet. Le benchmark \TBench{} réplique le S\&P~500. Il couvre les secteurs de \TBrun{}, \TTech{} et \TSante{}, mais pas l'essentiel de \TVert{}, dont 64\,\% de la valeur est investie hors des États-Unis (fiche de l'émetteur, octobre 2026). Nous revenons sur cette limite en \cref{sec-discussion}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Séries utilisées}
+\label{tab-univers}
+\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Code & Rôle & Description \\
+\midrule
+\TBrun  & Actif brun   & Energy Select Sector SPDR Fund : pétrole, gaz et services pétroliers du S\&P~500 \\
+\TVert  & Actif vert   & iShares Global Clean Energy ETF : producteurs d'énergie renouvelable et équipementiers, monde \\
+\TTech  & Actif        & Technology Select Sector SPDR Fund : technologie du S\&P~500 \\
+\TSante & Actif        & Health Care Select Sector SPDR Fund : santé du S\&P~500 \\
+\TBench & Benchmark    & SPDR S\&P~500 ETF Trust \\
+\TRf    & Sans risque  & Rendement des bons du Trésor américain à 3 mois, maturité constante, en \% annuel \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Sources : Yahoo Finance pour les prix ajustés des ETF ; FRED (Federal Reserve Bank of St.~Louis) pour \TRf{} \parencite{fred_dgs3mo} ; bibliothèque de Kenneth French pour les facteurs Fama--French \parencite{frenchlib}. Extraction le \DateExtraction.
+\end{flushleft}
+\end{table}
+
+\paragraph{Période et découpage.}
+L'échantillon va du \DebutEst{} au \FinTest{}, soit seize années pleines et 4\,024 rendements quotidiens (le prix du 31 décembre 2009 sert de base). La période d'estimation (\PerEst{}, 2\,516 jours) sert à calculer les poids des portefeuilles. La période de test (\PerTest{}, 1\,508 jours) sert uniquement à les évaluer. Les consignes demandent au moins deux ans de test. Nous en gardons six, parce qu'un ratio de Sharpe estimé sur deux ans a une erreur-type proche de 0,7 \parencite{lo2002}, ce qui rend toute comparaison de portefeuilles peu concluante.
+
+\paragraph{Traitement.}
+Les prix sont des prix de clôture ajustés des dividendes et des divisions. Les rendements calculés incluent donc les dividendes réinvestis, ce qui compte pour un ETF à dividende élevé comme \TBrun{}. Les dates sont alignées sur le calendrier de la bourse de New York. Le marché obligataire américain ferme certains jours où la bourse est ouverte (Columbus Day, Veterans Day) : \TRf{} est alors manquant et nous reportons la dernière valeur connue, ce qui concerne 30 jours sur seize ans. Aucun prix ne manque. Le fichier \texttt{donnees.csv} contient les prix et le taux, jamais les rendements, de sorte que tout le traitement est visible dans \texttt{analyse.R}. Les prix ajustés publiés par Yahoo sont révisés à chaque nouveau dividende : figer les données dans le CSV garantit que les chiffres de ce rapport se reproduisent à l'identique.
