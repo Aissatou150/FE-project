@@ -1,4 +1,4 @@
-# Brun, vert et diversifié : risque, performance et allocation face à la transition climatique (2010-2025)
+# Projet de finance empirique
 
 Dossier final de Finance empirique, AMSE, Master 1 Finance, 2026-2027 (enseignant : Antoine Ebeling).
 Autrice : Aïssatou GUEYE.

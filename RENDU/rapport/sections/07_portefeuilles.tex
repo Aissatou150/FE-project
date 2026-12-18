@@ -10,7 +10,7 @@
 \inclureTableau{t_poids_principal.tex}
 \end{table}
 
-L'optimiseur se sert peu des deux actifs énergie (\cref{tab-poids}). Le portefeuille de variance minimale place 75\,\% dans \TSante{}, 22\,\% dans \TTech{} et 3\,\% seulement dans \TBrun{}. Le portefeuille de Sharpe maximal partage presque à égalité entre \TSante{} et \TTech{}. Ces allocations découlent directement de la \cref{sec-rendements} : sur \PerEst, \TSante{} est l'actif le moins volatil, et \TBrun{} comme \TVert{} ont une volatilité élevée sans rendement pour la compenser. Dans la version climat, l'exclusion de \TBrun{} ne change presque rien puisqu'il pesait 3\,\% ; c'est le plancher de 10\,\% sur \TVert{} qui déplace les poids, au détriment de \TTech{}.
+Les portefeuilles optimisés contiennent peu d'actifs liés à l'énergie (\cref{tab-poids}). Le portefeuille de variance minimale place 75\,\% dans \TSante{}, 22\,\% dans \TTech{} et 3\,\% seulement dans \TBrun{}. Le portefeuille de Sharpe maximal partage presque à égalité entre \TSante{} et \TTech{}. Ces allocations découlent directement de la \cref{sec-rendements} : sur \PerEst, \TSante{} est l'actif le moins volatil, et \TBrun{} comme \TVert{} ont une volatilité élevée sans rendement pour la compenser. Dans la version climat, l'exclusion de \TBrun{} ne change presque rien puisqu'il pesait 3\,\% ; c'est le plancher de 10\,\% sur \TVert{} qui déplace les poids, au détriment de \TTech{}.
 
 \begin{figure}[!htbp]
 \centering
@@ -30,9 +30,9 @@ Rendement géométrique et volatilité annualisés. VaR et ES historiques quotid
 \end{flushleft}
 \end{table}
 
-Le résultat le plus net du \cref{tab-oos} est la dégradation hors échantillon. Le portefeuille de variance minimale affichait un Sharpe de 0,99 sur \PerEst{} ; il obtient 0,57 sur \PerTest. Le portefeuille de Sharpe maximal passe de 1,03 à 0,67. L'équipondéré, qui n'avait rien optimisé, passe de 0,52 à 0,58. Ce contraste est celui que décrivent \textcite{demiguel2009} : l'optimisation exploite des régularités de l'échantillon d'estimation qui ne se reproduisent pas.
+Le \cref{tab-oos} montre d'abord une baisse des Sharpe hors échantillon. Le portefeuille de variance minimale affichait un Sharpe de 0,99 sur \PerEst{} ; il obtient 0,57 sur \PerTest. Le portefeuille de Sharpe maximal passe de 1,03 à 0,67. L'équipondéré, qui n'avait rien optimisé, passe de 0,52 à 0,58. Ce résultat est conforme à \textcite{demiguel2009} : l'optimisation exploite des régularités de l'échantillon d'estimation qui ne se reproduisent pas.
 
-La variance minimale tient en revanche sa promesse sur le risque. Sa volatilité hors échantillon (18,7\,\%) est la plus basse avec celle de la version climat, inférieure à celle de \TBench{} (20,7\,\%) et à celle de l'équipondéré (22,1\,\%). Son drawdown maximal est de 29\,\%, contre 39\,\% pour l'équipondéré, qui détient 50\,\% d'énergie. C'est cohérent avec la littérature : les covariances se prévoient beaucoup mieux que les rendements moyens. Le portefeuille de Sharpe maximal obtient le meilleur Sharpe (0,67), un peu au-dessus de \TBench{} (0,64), grâce à sa forte part de \TTech{} dans une période où la technologie a dominé.
+En revanche, la variance minimale réduit bien le risque. Sa volatilité hors échantillon (18,7\,\%) est la plus basse avec celle de la version climat, inférieure à celle de \TBench{} (20,7\,\%) et à celle de l'équipondéré (22,1\,\%). Son drawdown maximal est de 29\,\%, contre 39\,\% pour l'équipondéré, qui détient 50\,\% d'énergie. C'est cohérent avec la littérature : les covariances se prévoient beaucoup mieux que les rendements moyens. Le portefeuille de Sharpe maximal obtient le meilleur Sharpe (0,67), un peu au-dessus de \TBench{} (0,64), grâce à sa forte part de \TTech{} dans une période où la technologie a dominé.
 
 \begin{table}[!htbp]
 \centering
@@ -45,7 +45,7 @@ Bootstrap par blocs circulaires de 21 jours, 2\,000 tirages, sur les rendements 
 \end{flushleft}
 \end{table}
 
-Ces écarts de Sharpe sont-ils significatifs ? Le \cref{tab-bootstrap} répond par la négative. Aucune des six différences testées n'a une $p$-valeur inférieure à 0,30. L'avance du Sharpe maximal sur la variance minimale (+0,10) a un intervalle de confiance de $[-0{,}09 ; 0{,}31]$. Six ans de test restent courts pour distinguer des stratégies aussi corrélées entre elles.
+Le \cref{tab-bootstrap} teste si ces écarts de Sharpe sont significatifs. Aucun ne l'est : les six $p$-valeurs sont toutes supérieures à 0,30. L'avance du Sharpe maximal sur la variance minimale (+0,10) a un intervalle de confiance de $[-0{,}09 ; 0{,}31]$. Six ans de test restent courts pour distinguer des stratégies aussi corrélées entre elles.
 
 \paragraph{Le coût de la contrainte climat.}
 Imposer 10\,\% de \TVert{} et exclure \TBrun{} réduit le Sharpe hors échantillon de 0,036 par rapport à la variance minimale sans contrainte, avec un intervalle de confiance de $[-0{,}17 ; 0{,}08]$ et $p = 0{,}57$. Le coût est faible et non significatif. Il vient du plancher vert, puisque l'exclusion du brun ne retirait que 3\,\% du portefeuille. Le découpage de robustesse (estimation 2010--2017, test 2018--2025) donne un écart presque identique, $-0{,}030$ avec $p = 0{,}56$ (\cref{tab-oos-rob,tab-boot-rob} en annexe).
