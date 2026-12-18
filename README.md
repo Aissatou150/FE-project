@@ -53,6 +53,10 @@ make            # pdfLaTeX + Biber, produit rapport.pdf
 
 ## Dashboard
 
+En ligne : https://houriashiny.shinyapps.io/finance-empirique-climat/
+
+En local :
+
 ```r
 install.packages(c("shiny", "bslib", "ggplot2", "DT", "sandwich", "quadprog"))
 setwd("DASHBOARD"); shiny::runApp()
