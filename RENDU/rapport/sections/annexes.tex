@@ -6,7 +6,7 @@
 
 \textbf{Matériel complémentaire (facultatif).} Les données brutes et leur reconstruction, les sources \LaTeX{} du rapport et le dashboard de soutenance sont disponibles sur GitHub : \url{https://github.com/Aissatou150/FE-project}. Le dashboard interactif est en ligne : \url{https://houriashiny.shinyapps.io/finance-empirique-climat/}.
 
-Les annexes ne reprennent que les tableaux cités dans le texte. Les autres sorties de \texttt{analyse.R} se trouvent dans le dossier \texttt{output/} que le script crée : corrélations par sous-période et glissantes, QQ-plots, autocorrélations et tests de Ljung--Box, drawdowns, VaR glissante, bêtas glissants et poids des portefeuilles. La corrélation entre \TBrun{} et \TVert{}, par exemple, passe de 0,64 sur \PerEst{} à 0,43 sur \PerTest{}.
+Les annexes ne reprennent que les tableaux cités dans le texte. Les autres sorties de \texttt{analyse.R} se trouvent dans le dossier \texttt{output/} que le script crée : corrélations par sous-période et glissantes, autocorrélations et tests de Ljung--Box, poids des portefeuilles et détail chiffré de la sensibilité au plancher sur \TVert{} (résumée par la \cref{fig-plancher}). La corrélation entre \TBrun{} et \TVert{}, par exemple, passe de 0,64 sur \PerEst{} à 0,43 sur \PerTest{}.
 
 \begin{table}[H]
 \centering
@@ -28,6 +28,25 @@ Les annexes ne reprennent que les tableaux cités dans le texte. Les autres sort
 \footnotesize
 \inclureTableau{t_couts_principal.tex}
 \end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Modèle à trois facteurs de Fama et French}
+\label{tab-ff3}
+\footnotesize
+\inclureTableau{t_ff3.tex}
+\begin{flushleft}\footnotesize
+Rendements excédentaires calculés avec le taux sans risque de la bibliothèque de K. French, pour rester cohérent avec la construction du facteur de marché. Statistiques $t$ de Newey--West entre parenthèses ; étoiles comme au \cref{tab-capm}.
+\end{flushleft}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{CAPM avec \TBench{} ou ACWI (indice mondial) comme marché, erreurs de Newey--West}
+\label{tab-acwi}
+\footnotesize
+\inclureTableau{t_capm_acwi.tex}
 \end{table}
 
 \begin{table}[H]

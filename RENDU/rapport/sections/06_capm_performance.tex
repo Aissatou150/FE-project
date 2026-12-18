@@ -13,25 +13,26 @@ $\alpha$ annualisé (×252). $t_{NW}$ : statistique de Student de l'alpha avec e
 \end{flushleft}
 \end{table}
 
-Tous les bêtas sont positifs et très significatifs (\cref{tab-capm}). Sur \PerEst, \TBrun{} et \TVert{} ont le même bêta, 1,17, mais leur $R^2$ reste modeste (0,63 et 0,53) : une grande partie de leur variance ne vient pas du marché. Leur risque idiosyncratique annualisé atteint 13\,\% et 16\,\%, contre 7\,\% pour \TTech{}. Ce risque n'a pas été rémunéré. L'alpha de \TBrun{} vaut $-10{,}3$\,\% par an et celui de \TVert{} $-16{,}8$\,\%, tous deux significatifs à 1\,\% avec des erreurs-types robustes. \TTech{} et \TSante{} ont des alphas positifs mais non significatifs.
+Tous les bêtas sont positifs et très significatifs (\cref{tab-capm}). Sur \PerEst, \TBrun{} et \TVert{} ont le même bêta, 1,17, mais leur $R^2$ reste modeste (0,63 et 0,53) : une grande partie de leur variance ne vient pas du marché. Leur risque idiosyncratique annualisé atteint 13\,\% et 16\,\%, contre 7\,\% pour \TTech{}. Ce risque n'a pas été rémunéré. L'alpha de \TBrun{} vaut $-10{,}3$\,\% par an et celui d'\TVert{} $-16{,}8$\,\%, tous deux significatifs à 1\,\% avec des erreurs-types robustes. \TTech{} et \TSante{} ont des alphas positifs mais non significatifs.
 
-Sur \PerTest, plus aucun alpha n'est significatif. Le bêta de \TSante{} tombe à 0,69 et celui de \TTech{} monte à 1,26, ce qui est cohérent avec le poids croissant des grandes valeurs technologiques dans le S\&P~500. Un test de rupture au 1\textsuperscript{er} janvier 2020 confirme que les bêtas de \TBrun{} et de \TVert{} ont baissé d'environ 0,17 et 0,18 (\cref{tab-rupture}), alors que les variations d'alpha ne sont pas significatives. Ce test reste descriptif : la pandémie, la guerre en Ukraine et la hausse des taux tombent dans la même période et ne peuvent pas être séparées.
+Sur \PerTest, plus aucun alpha n'est significatif. Le bêta de \TSante{} tombe à 0,69 et celui de \TTech{} monte à 1,26, ce qui est cohérent avec le poids croissant des grandes valeurs technologiques dans le S\&P~500. Un test de rupture au 1\textsuperscript{er} janvier 2020 confirme que les bêtas de \TBrun{} et d'\TVert{} ont baissé d'environ 0,17 et 0,18 (\cref{tab-rupture}), alors que les variations d'alpha ne sont pas significatives. Les bêtas glissants (\cref{fig-betas}) montrent que ces changements sont progressifs. Ce test reste descriptif : la pandémie, la guerre en Ukraine et la hausse des taux tombent dans la même période et ne peuvent pas être séparées.
 
-Un alpha élevé n'est pas forcément significatif. L'alpha de $+4{,}3$\,\% par an de \TTech{} sur \PerTest{} serait considérable pour un gérant, mais avec $t_{NW} = 1{,}01$ il est indiscernable de zéro. Six ans de données quotidiennes ne suffisent pas à mesurer un alpha de cette taille avec un risque idiosyncratique de 10\,\%.
+\begin{figure}[!htbp]
+\centering
+\inclurefig[width=0.82\linewidth]{fig_betas_glissants.pdf}
+\caption{Bêtas glissants sur 252 jours par rapport à \TBench{}.}
+\label{fig-betas}
+\end{figure}
+
+
+Un alpha élevé n'est pas forcément significatif : celui de \TTech{} sur \PerTest{} ($+4{,}3$\,\% par an) a un $t_{NW}$ de 1,01, car six ans ne suffisent pas à mesurer un alpha de cette taille avec un risque idiosyncratique de 10\,\%.
 
 \paragraph{Contrôle par les facteurs de Fama et French.}
-Le \cref{tab-ff3} vérifie si ces alphas reflètent un style. \TBrun{} est un actif « valeur » : son exposition à HML vaut 0,59 sur \PerEst{} et 1,07 sur \PerTest{}, avec des $t$ supérieurs à 13. Une partie de son rebond de 2021--2022 coïncide donc avec la hausse des valeurs décotées. \TVert{} charge sur SMB, nettement sur la période récente ($s = 0{,}64$), mais pas sur HML. Les alphas négatifs restent toutefois significatifs : sur \PerEst, l'alpha à trois facteurs reste de $-8{,}2$\,\% pour \TBrun{} et de $-15{,}8$\,\% pour \TVert{}, significatif à 5\,\% et 1\,\%. La sous-performance des deux actifs exposés à la transition ne s'explique pas par la taille ou la valeur.
+Le \cref{tab-ff3} (en annexe) vérifie si ces alphas reflètent un style. \TBrun{} est un actif « valeur » : son exposition à HML vaut 0,59 sur \PerEst{} et 1,07 sur \PerTest{}, avec des $t$ supérieurs à 13. Une partie de son rebond de 2021--2022 coïncide donc avec la hausse des valeurs décotées. \TVert{} charge sur SMB, nettement sur la période récente ($s = 0{,}64$), mais pas sur HML. Les alphas négatifs restent toutefois significatifs : sur \PerEst, l'alpha à trois facteurs reste de $-8{,}2$\,\% pour \TBrun{} et de $-15{,}8$\,\% pour \TVert{}, significatif à 5\,\% et 1\,\%. La sous-performance des deux actifs exposés à la transition ne s'explique pas par la taille ou la valeur.
 
-\begin{table}[!htbp]
-\centering
-\caption{Modèle à trois facteurs de Fama et French}
-\label{tab-ff3}
-\small
-\inclureTableau{t_ff3.tex}
-\begin{flushleft}\footnotesize
-Rendements excédentaires calculés avec le taux sans risque de la bibliothèque de K. French, pour rester cohérent avec la construction du facteur de marché. Statistiques $t$ de Newey--West entre parenthèses ; étoiles comme au \cref{tab-capm}.
-\end{flushleft}
-\end{table}
+\paragraph{Benchmark mondial.}
+\TBench{} est un indice américain, alors qu'\TVert{} est investi aux deux tiers hors des États-Unis. Avec ACWI comme marché (\cref{tab-acwi} en annexe), l'alpha d'\TVert{} sur \PerEst{} reste négatif et significatif ($-12{,}1$\,\% par an, significatif à 5\,\%). Celui de \TBrun{} ne l'est plus ($-5{,}0$\,\%). \TTech{} et \TSante{} obtiennent au contraire des alphas positifs et significatifs (7,8\,\% et 7,2\,\%), qui reflètent surtout la surperformance des actions américaines sur la décennie. La sous-performance d'\TVert{} résiste donc au changement de benchmark, mais les alphas des autres actifs en dépendent.
+
 
 \paragraph{Ratios de performance.}
 Sur l'ensemble de la période, le ratio de Sharpe classe les actifs dans l'ordre \TTech{} (0,84), \TBench{} (0,77), \TSante{} (0,72), \TBrun{} (0,31) et \TVert{} (0,09) (\cref{tab-ratios}). Le ratio de Sortino donne le même ordre. Le ratio de Calmar n'en diffère que sur un point : \TSante{} (0,44) passe devant \TBench{} (0,42), parce que son drawdown maximal est le plus faible des cinq séries. Le ratio de Treynor rapproche \TSante{} (15,2\,\%) de \TTech{} (15,6\,\%), parce qu'il divise par un bêta de 0,77 au lieu de la volatilité totale. Pour un investisseur déjà diversifié, qui ne supporte que le risque systématique, \TSante{} vaut donc presque \TTech{}. Le Sharpe ajusté de Pézier et White reste à moins de 0,01 du Sharpe brut : en données quotidiennes, la correction multiplie skewness et kurtosis par un Sharpe très petit (0,05 pour \TTech{}). Les queues épaisses pèsent sur les mesures de risque extrême, pas sur le classement des Sharpe.
@@ -47,4 +48,4 @@ Sharpe et Sortino calculés sur rendements excédentaires ; Sortino avec seuil $
 \end{flushleft}
 \end{table}
 
-Les ratios varient beaucoup d'une sous-période à l'autre (\cref{tab-ratios-sous}). \TBrun{} garde un meilleur Sharpe que \TVert{} sur les deux périodes (0,23 contre $-0{,}06$ sur \PerEst{}, puis 0,41 contre 0,29 sur \PerTest{}), mais l'écart se réduit, et \TBrun{} fait jeu égal avec \TSante{} sur \PerTest{} (0,41). Les résultats annuels sont encore plus contrastés : \TVert{} gagne 142\,\% en 2020 quand \TBrun{} perd 33\,\%, puis la situation s'inverse en 2021 et 2022 (\cref{tab-annuels}). Un jugement fondé sur une courte fenêtre serait donc fragile, ce qui rejoint l'avertissement de \textcite{pastor2022} sur la lecture des rendements verts réalisés.
+Les ratios varient beaucoup d'une sous-période à l'autre (\cref{tab-ratios-sous}). \TBrun{} garde un meilleur Sharpe qu'\TVert{} sur les deux périodes (0,23 contre $-0{,}06$ sur \PerEst{}, puis 0,41 contre 0,29 sur \PerTest{}), mais l'écart se réduit, et \TBrun{} fait jeu égal avec \TSante{} sur \PerTest{} (0,41). Les résultats annuels sont encore plus contrastés : \TVert{} gagne 142\,\% en 2020 quand \TBrun{} perd 33\,\%, puis la situation s'inverse en 2021 et 2022 (\cref{tab-annuels}). Un jugement fondé sur une courte fenêtre serait donc fragile, ce qui rejoint l'avertissement de \textcite{pastor2022} sur la lecture des rendements verts réalisés.

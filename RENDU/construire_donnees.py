@@ -1,7 +1,7 @@
 """Construit donnees.csv à partir des fichiers bruts du dossier sources/.
 
 Sources (téléchargées une fois, conservées dans sources/) :
-  - prix ajustés des ETF : Yahoo Finance, API chart v8 (un JSON par ticker,
+  - prix ajustés des ETF (dont ACWI, iShares MSCI ACWI, ajouté le 18/12/2026) : Yahoo Finance, API chart v8 (un JSON par ticker,
     champ indicators.adjclose = clôture ajustée des dividendes et divisions) ;
   - DGS3MO.csv : FRED, taux des T-bills à 3 mois (% annualisé) ;
   - ff.zip : Ken French, F-F_Research_Data_Factors_daily (en %).
@@ -19,7 +19,7 @@ Usage : python3 construire_donnees.py sources/ donnees.csv
 import csv, io, json, sys, zipfile, datetime as dt
 from pathlib import Path
 
-TICKERS = ["XLE", "ICLN", "XLK", "XLV", "SPY"]
+TICKERS = ["XLE", "ICLN", "XLK", "XLV", "SPY", "ACWI"]   # ACWI : benchmark mondial (robustesse)
 DEBUT, FIN = "2009-12-31", "2025-12-31"
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 journal = []

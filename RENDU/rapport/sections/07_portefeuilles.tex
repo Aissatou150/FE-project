@@ -10,11 +10,11 @@
 \inclureTableau{t_poids_principal.tex}
 \end{table}
 
-Les portefeuilles optimisés contiennent peu d'actifs liés à l'énergie (\cref{tab-poids}). Le portefeuille de variance minimale place 75\,\% dans \TSante{}, 22\,\% dans \TTech{} et 3\,\% seulement dans \TBrun{}. Le portefeuille de Sharpe maximal partage presque à égalité entre \TSante{} et \TTech{}. Ces allocations découlent directement de la \cref{sec-rendements} : sur \PerEst, \TSante{} est l'actif le moins volatil, et \TBrun{} comme \TVert{} ont une volatilité élevée sans rendement pour la compenser. Dans la version climat, l'exclusion de \TBrun{} ne change presque rien puisqu'il pesait 3\,\% ; c'est le plancher de 10\,\% sur \TVert{} qui déplace les poids, au détriment de \TTech{}.
+Les portefeuilles optimisés contiennent peu d'actifs liés à l'énergie (\cref{tab-poids}). Le portefeuille de variance minimale place 75\,\% dans \TSante{}, 22\,\% dans \TTech{} et 3\,\% seulement dans \TBrun{}. Le portefeuille de Sharpe maximal partage presque à égalité entre \TSante{} et \TTech{}. Ces allocations découlent directement de la \cref{sec-rendements} : sur \PerEst, \TSante{} est l'actif le moins volatil, et \TBrun{} comme \TVert{} ont une volatilité élevée sans rendement pour la compenser. Dans la version climat, l'exclusion de \TBrun{} ne change presque rien puisqu'il pesait 3\,\% ; c'est le plancher de 10\,\% sur \TVert{} qui déplace les poids, au détriment de \TTech{}. La \cref{fig-oos} montre l'évolution de ces portefeuilles sur la période de test.
 
 \begin{figure}[!htbp]
 \centering
-\inclurefig[width=0.78\linewidth]{fig_portefeuilles_oos.pdf}
+\inclurefig[width=0.62\linewidth]{fig_portefeuilles_oos.pdf}
 \caption{Valeur d'un dollar investi le 2 janvier 2020 dans chaque portefeuille, nette de coûts (échelle logarithmique).}
 \label{fig-oos}
 \end{figure}
@@ -48,7 +48,16 @@ Bootstrap par blocs circulaires de 21 jours, 2\,000 tirages, sur les rendements 
 Le \cref{tab-bootstrap} teste si ces écarts de Sharpe sont significatifs. Aucun ne l'est : les six $p$-valeurs sont toutes supérieures à 0,30. L'avance du Sharpe maximal sur la variance minimale (+0,10) a un intervalle de confiance de $[-0{,}09 ; 0{,}31]$. Six ans de test restent courts pour distinguer des stratégies aussi corrélées entre elles.
 
 \paragraph{Le coût de la contrainte climat.}
-Imposer 10\,\% de \TVert{} et exclure \TBrun{} réduit le Sharpe hors échantillon de 0,036 par rapport à la variance minimale sans contrainte, avec un intervalle de confiance de $[-0{,}17 ; 0{,}08]$ et $p = 0{,}57$. Le coût est faible et non significatif. Il vient du plancher vert, puisque l'exclusion du brun ne retirait que 3\,\% du portefeuille. Le découpage de robustesse (estimation 2010--2017, test 2018--2025) donne un écart presque identique, $-0{,}030$ avec $p = 0{,}56$ (\cref{tab-oos-rob,tab-boot-rob} en annexe).
+Imposer 10\,\% d'\TVert{} et exclure \TBrun{} réduit le Sharpe hors échantillon de 0,036 par rapport à la variance minimale sans contrainte, avec un intervalle de confiance de $[-0{,}17 ; 0{,}08]$ et $p = 0{,}57$. Le coût est faible et non significatif. Il vient du plancher vert, puisque l'exclusion du brun ne retirait que 3\,\% du portefeuille. Le découpage de robustesse (estimation 2010--2017, test 2018--2025) donne un écart presque identique, $-0{,}030$ avec $p = 0{,}56$ (\cref{tab-oos-rob,tab-boot-rob} en annexe).
+
+Le plancher de 10\,\% est un choix arbitraire. La \cref{fig-plancher} refait le portefeuille pour des planchers de 0 à 30\,\%, avec des poids toujours estimés sur \PerEst. Le Sharpe hors échantillon baisse à chaque palier, de 0,56 sans plancher (\TBrun{} exclu seulement) à 0,43 avec un plancher de 30\,\%, tandis que la volatilité reste entre 18,7\,\% et 19,4\,\%. Le coût augmente donc avec la part imposée d'\TVert{}. Aucune de ces différences avec la variance minimale n'est significative ($p \geq 0{,}44$).
+
+\begin{figure}[!htbp]
+\centering
+\inclurefig[width=0.78\linewidth]{fig_plancher.pdf}
+\caption{Portefeuille MinVar climat selon le plancher imposé sur \TVert{} (\TBrun{} exclu) : Sharpe et volatilité hors échantillon sur \PerTest, nets de coûts.}
+\label{fig-plancher}
+\end{figure}
 
 \paragraph{Coûts de transaction.}
-La rotation annuelle va de 0,37 pour la variance minimale à 0,66 pour l'équipondéré, qui doit revendre chaque mois l'actif qui a monté. Même à 50 points de base par unité échangée, le Sharpe ne perd que 0,01 à 0,015 (\cref{tab-couts}). Avec des ETF aussi liquides et un rééquilibrage mensuel, les coûts ne modifient aucun classement.
+La rotation annuelle va de 0,37 (variance minimale) à 0,66 (équipondéré). Même à 50 points de base par unité échangée, le Sharpe ne perd que 0,01 à 0,015 et aucun classement ne change (\cref{tab-couts}).

@@ -3,7 +3,7 @@
 \label{sec-donnees}
 
 \paragraph{Univers.}
-Le \cref{tab-univers} présente les six séries. Les quatre actifs sont des ETF plutôt que des actions individuelles : ils existent sur toute la période, ne souffrent pas de biais de survivance et diluent le risque propre à une entreprise. \TBrun{} et \TVert{} forment le couple brun et vert. \TTech{} et \TSante{} n'ont pas de lien direct avec l'énergie. Ils apportent des bêtas différents et des corrélations imparfaites, ce qui donne un intérêt à l'optimisation. Le benchmark \TBench{} réplique le S\&P~500. Il couvre les secteurs de \TBrun{}, \TTech{} et \TSante{}, mais pas l'essentiel de \TVert{}, dont 64\,\% de la valeur est investie hors des États-Unis (fiche de l'émetteur, octobre 2026). Nous revenons sur cette limite en \cref{sec-discussion}.
+Le \cref{tab-univers} présente les séries utilisées. Les quatre actifs sont des ETF plutôt que des actions individuelles : ils existent sur toute la période, ne souffrent pas de biais de survivance et diluent le risque propre à une entreprise. \TBrun{} et \TVert{} forment le couple brun et vert. \TTech{} et \TSante{} n'ont pas de lien direct avec l'énergie. Ils apportent des bêtas différents et des corrélations imparfaites, ce qui donne un intérêt à l'optimisation. Le benchmark \TBench{} réplique le S\&P~500. Il couvre les secteurs de \TBrun{}, \TTech{} et \TSante{}, mais pas l'essentiel d'\TVert{}, dont 64\,\% de la valeur est investie hors des États-Unis (fiche de l'émetteur, octobre 2026). Pour cette raison, nous ajoutons l'ETF ACWI, qui suit l'indice mondial MSCI ACWI, comme second marché de référence dans un test de robustesse (\cref{sec-capm}).
 
 \begin{table}[!htbp]
 \centering
@@ -14,16 +14,17 @@ Le \cref{tab-univers} présente les six séries. Les quatre actifs sont des ETF 
 \toprule
 Code & Rôle & Description \\
 \midrule
-\TBrun  & Actif brun   & Energy Select Sector SPDR Fund : pétrole, gaz et services pétroliers du S\&P~500 \\
-\TVert  & Actif vert   & iShares Global Clean Energy ETF : producteurs d'énergie renouvelable et équipementiers, monde \\
-\TTech  & Actif        & Technology Select Sector SPDR Fund : technologie du S\&P~500 \\
-\TSante & Actif        & Health Care Select Sector SPDR Fund : santé du S\&P~500 \\
+\TBrun  & Actif brun   & Energy Select Sector SPDR : pétrole et gaz du S\&P~500 \\
+\TVert  & Actif vert   & iShares Global Clean Energy : énergie renouvelable, monde \\
+\TTech  & Actif        & Technology Select Sector SPDR : technologie du S\&P~500 \\
+\TSante & Actif        & Health Care Select Sector SPDR : santé du S\&P~500 \\
 \TBench & Benchmark    & SPDR S\&P~500 ETF Trust \\
-\TRf    & Sans risque  & Rendement des bons du Trésor américain à 3 mois, maturité constante, en \% annuel \\
+ACWI    & Robustesse   & iShares MSCI ACWI : actions mondiales \\
+\TRf    & Sans risque  & Taux des bons du Trésor américain à 3 mois, en \% annuel \\
 \bottomrule
 \end{tabularx}
 \begin{flushleft}\footnotesize
-Sources : Yahoo Finance pour les prix ajustés des ETF ; FRED (Federal Reserve Bank of St.~Louis) pour \TRf{} \parencite{fred_dgs3mo} ; bibliothèque de Kenneth French pour les facteurs Fama--French \parencite{frenchlib}. Extraction le \DateExtraction.
+Sources : Yahoo Finance pour les prix ajustés des ETF ; FRED (Federal Reserve Bank of St.~Louis) pour \TRf{} \parencite{fred_dgs3mo} ; bibliothèque de Kenneth French pour les facteurs Fama--French \parencite{frenchlib}. Extraction le \DateExtraction{} (le 18 décembre 2026 pour ACWI).
 \end{flushleft}
 \end{table}
 

@@ -4,7 +4,7 @@ Dossier final de Finance empirique, AMSE, Master 1 Finance, 2026-2027 (enseignan
 Autrice : Aïssatou GUEYE.
 
 Quatre ETF sectoriels américains (XLE, énergie fossile ; ICLN, énergie propre ; XLK, technologie ;
-XLV, santé), benchmark SPY, taux sans risque DGS3MO (FRED), facteurs Fama-French 3. Données
+XLV, santé), benchmark SPY (ACWI en robustesse), taux sans risque DGS3MO (FRED), facteurs Fama-French 3. Données
 quotidiennes 2010-2025, estimation 2010-2019, test hors échantillon 2020-2025.
 
 Ce dépôt est un **matériel complémentaire**. Le rendu officiel est le fichier `FE_GUEYE.zip`
@@ -34,9 +34,9 @@ La graine du bootstrap est fixée : les chiffres obtenus sont identiques à ceux
 | Dossier / fichier | Rôle |
 |---|---|
 | `RENDU/analyse.R` | code complet et commenté de l'analyse |
-| `RENDU/donnees.csv` | données utilisées (prix ajustés, DGS3MO, facteurs FF3) |
+| `RENDU/donnees.csv` | données utilisées (prix ajustés, dont ACWI, DGS3MO, facteurs FF3) |
 | `RENDU/donnees_README.md` | description des colonnes, sources, traitement des valeurs manquantes |
-| `RENDU/sources/` | fichiers bruts téléchargés le 16/12/2026 (Yahoo Finance, FRED, Ken French) |
+| `RENDU/sources/` | fichiers bruts téléchargés le 16/12/2026, ACWI le 18/12/2026 (Yahoo Finance, FRED, Ken French) |
 | `RENDU/construire_donnees.py` | reconstruit `donnees.csv` à partir de `sources/` : `python3 construire_donnees.py sources/ donnees.csv` |
 | `RENDU/rapport/` | sources LaTeX du rapport et `rapport.pdf` |
 | `RENDU/results_summary.md` | résumé des principaux résultats |

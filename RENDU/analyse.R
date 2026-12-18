@@ -214,19 +214,15 @@ if (requireNamespace("tseries", quietly = TRUE)) {
 }
 
 ## QQ-plots (normalité) : rendements standardisés contre quantiles normaux
-fig("qqplots", h = 4.6)
-par(mfrow = c(2, 3), mar = c(4, 4, 2, 1))
+fig("qqplots", h = 1.9)
+par(mfrow = c(1, 5), mar = c(2.6, 2.4, 1.6, 0.4), mgp = c(1.4, .4, 0), cex.axis = .7)
 for (a in TOUS) {
   z <- as.numeric(scale(R[, a]))
-  qqnorm(z, main = a, pch = 20, cex = 0.4, col = COUL[a],
-         xlab = "Quantiles théoriques N(0,1)", ylab = "Quantiles empiriques")
+  qqnorm(z, main = a, pch = 20, cex = 0.3, col = COUL[a], cex.main = .9, cex.lab = .7,
+         xlab = "Quantiles N(0,1)", ylab = "Quantiles observés",
+         xlim = c(-4.5, 4.5), ylim = c(-13, 11))
   abline(0, 1, lty = 2)
 }
-## Histogramme du SPY avec densité normale ajustée
-x <- R[, "SPY"]
-hist(x, breaks = 120, freq = FALSE, main = "SPY : densité", xlab = "Rendement",
-     col = "grey85", border = "white", xlim = quantile(x, c(.001, .999)))
-curve(dnorm(x, mean(R[, "SPY"]), sd(R[, "SPY"])), add = TRUE, col = 2, lwd = 1.5)
 invisible(dev.off())
 
 ## ACF des rendements et des rendements au carré (clustering de volatilité)
@@ -305,8 +301,8 @@ dd_tab <- t(sapply(TOUS, function(a) {
     `Plus longue durée sous l'eau (j)` = duree_max(dd))
 }))
 export_tab(as.data.frame(dd_tab), "drawdowns", "Drawdowns 2010-2025", 2)
-fig("drawdowns", h = 3.8)
-par(mar = c(3, 4, 1, 1))
+fig("drawdowns", h = 2.7)
+par(mar = c(2.2, 4, 0.6, 1), cex.axis = .8)
 matplot(dates, DD * 100, type = "l", lty = 1, col = COUL[TOUS], xlab = "",
         ylab = "Drawdown (%)", xaxt = "n")
 axis.Date(1, dates, at = seq(as.Date("2010-01-01"), FIN, by = "2 years"), format = "%Y")
@@ -367,15 +363,18 @@ var_figee <- t(sapply(TOUS, function(a) {
 export_tab(as.data.frame(var_figee), "var_figee_test",
            "VaR 95\\% estimée sur 2010-2019 et appliquée à 2020-2025", 3)
 
-fig("var_glissante", h = 5)
-par(mfrow = c(2, 1), mar = c(2.5, 4, 2, 1))
-for (a in c(BRUN, VERT)) {
-  plot(dates, -R[, a] * 100, type = "h", col = "grey70", xlab = "", ylab = "Perte (%)",
-       main = paste(a, ": pertes quotidiennes et VaR 95 % glissante"), xaxt = "n")
-  lines(dates, VAR_ROLL[, a] * 100, col = COUL[a], lwd = 1.3)
-  ex <- which((-R[, a]) > VAR_ROLL[, a])
+## Période de test seulement, pour XLE et SPY (exceptions en grappes)
+fig("var_glissante", h = 2.5)
+par(mfrow = c(1, 2), mar = c(2.2, 3.4, 1.6, 0.6), mgp = c(2, .5, 0), cex.axis = .75)
+for (a in c(BRUN, BENCH)) {
+  st <- P_TEST
+  plot(dates[st], pmax(-R[st, a], 0) * 100, type = "h", col = "grey70", xlab = "",
+       ylab = "Perte (%)", main = paste(a, ": pertes et VaR 95 % glissante"),
+       cex.main = .85, xaxt = "n", ylim = c(0, max(-R[st, a]) * 100))
+  lines(dates[st], VAR_ROLL[st, a] * 100, col = COUL[a], lwd = 1.3)
+  ex <- which(st & (-R[, a]) > VAR_ROLL[, a])
   points(dates[ex], -R[ex, a] * 100, pch = 20, cex = .35, col = "red")
-  axis.Date(1, dates, at = seq(as.Date("2010-01-01"), FIN, by = "2 years"), format = "%Y")
+  axis.Date(1, dates[st], at = seq(as.Date("2020-01-01"), FIN, by = "1 year"), format = "%Y")
 }
 invisible(dev.off())
 
@@ -428,8 +427,8 @@ roll_beta <- function(y, x, w = 252) {
   out
 }
 BETA_ROLL <- sapply(ACTIFS, function(a) roll_beta(XS[, a], XS[, BENCH]))
-fig("betas_glissants", h = 4)
-par(mar = c(3, 4, 1, 1))
+fig("betas_glissants", h = 2.8)
+par(mar = c(2.2, 4, 0.6, 1), cex.axis = .8)
 matplot(dates, BETA_ROLL, type = "l", lty = 1, col = COUL[ACTIFS], xlab = "",
         ylab = "Bêta glissant 252 j (vs SPY)", xaxt = "n")
 axis.Date(1, dates, at = seq(as.Date("2010-01-01"), FIN, by = "2 years"), format = "%Y")
@@ -714,6 +713,86 @@ export_tab(as.data.frame(stress), "stress_portefeuilles",
 print(round(stress, 1))
 
 ## ---------------------------------------------------------------------------
+## 8 bis. Robustesse : benchmark mondial et plancher vert
+## ---------------------------------------------------------------------------
+## (placé après le bootstrap principal : les tirages aléatoires ci-dessous ne
+## modifient aucun résultat des sections précédentes)
+##
+## a) CAPM contre un indice mondial. ICLN est investi aux deux tiers hors des
+##    États-Unis : on réestime son CAPM avec l'ETF ACWI (iShares MSCI ACWI)
+##    comme marché, en plus de SPY. ACWI n'est utilisé qu'ici.
+capm_acwi <- NULL
+if ("ACWI" %in% names(d)) {
+  R_acwi <- d$ACWI[-1] / d$ACWI[-nrow(d)] - 1
+  XS_acwi <- R_acwi - rf
+  capm_acwi <- do.call(rbind, lapply(names(PERIODES)[2:3], function(p) {
+    sel <- PERIODES[[p]]
+    t(sapply(ACTIFS, function(a) {
+      fit <- function(xm) {
+        y <- XS[sel, a]; m <- lm(y ~ xm[sel])
+        V <- NeweyWest(m, lag = nw_lag(sum(sel)), prewhite = FALSE, adjust = TRUE)
+        b <- unname(coef(m)); tt <- b / sqrt(diag(V))
+        c(100 * b[1] * A, tt[1], 2 * pt(-abs(tt[1]), m$df.residual), b[2],
+          summary(m)$r.squared)
+      }
+      x1 <- fit(XS[, BENCH]); x2 <- fit(XS_acwi)
+      setNames(c(x1, x2), c("Alpha SPY (%)", "t NW SPY", "p NW SPY", "Beta SPY", "R2 SPY",
+                            "Alpha ACWI (%)", "t NW ACWI", "p NW ACWI", "Beta ACWI", "R2 ACWI"))
+    }))
+  }))
+  rownames(capm_acwi) <- paste(rep(c("2010-2019", "2020-2025"), each = length(ACTIFS)),
+                               rownames(capm_acwi))
+  export_tab(as.data.frame(capm_acwi), "capm_acwi",
+             "CAPM avec SPY ou ACWI (indice mondial) comme marché", 3)
+  print(round(capm_acwi, 3))
+}
+
+## b) Sensibilité au plancher vert. Le plancher de 10 % sur ICLN est un choix
+##    arbitraire : on refait le portefeuille MinVar climat (XLE exclu) pour des
+##    planchers de 0 à 30 %, poids estimés sur 2010-2019, test 2020-2025.
+s_est <- P_EST; s_test <- P_TEST
+S_est <- cov(R[s_est, ACTIFS]); rft <- rf[s_test]
+xs_minvar <- PTF$principal$series[["MinVar"]] - rft
+planchers <- seq(0, 0.30, by = 0.05)
+plancher <- t(sapply(planchers, function(pl) {
+  lb <- setNames(rep(0, 4), ACTIFS); ub <- setNames(rep(1, 4), ACTIFS)
+  ub[BRUN] <- 0; lb[VERT] <- pl
+  w <- opt_minvar(S_est, lb, ub)
+  net <- backtest_ptf(w, s_test)$net
+  bt <- boot_dsr(net - rft, xs_minvar)
+  c(`Plancher ICLN (%)` = 100 * pl, setNames(100 * w, paste0("w ", ACTIFS, " (%)")),
+    Sharpe = sharpe(net - rft), `Vol. ann. (%)` = 100 * sd(net) * sqrt(A),
+    `MDD (%)` = 100 * mdd_f(net),
+    `Diff. Sharpe vs MinVar` = unname(bt["Diff. Sharpe"]), `p bootstrap` = unname(bt["p bootstrap"]),
+    `Choc politique (%)` = 100 * sum(w * choc_actif[ACTIFS, "Politique"]),
+    `Choc double (%)` = 100 * sum(w * choc_actif[ACTIFS, "Double"]))
+}))
+rownames(plancher) <- paste0(100 * planchers, " %")
+export_tab(as.data.frame(plancher), "plancher_icln",
+           "MinVar climat : sensibilité au plancher sur ICLN (test 2020-2025)", 3)
+print(round(plancher, 3))
+
+fig("plancher", h = 2.5)
+par(mfrow = c(1, 2), mar = c(3.2, 3.6, 1.6, 0.8), mgp = c(2, .5, 0), cex.axis = .75, cex.lab = .8)
+pl <- plancher[, "Plancher ICLN (%)"]
+ref <- PTF$principal$perf
+plot(pl, plancher[, "Sharpe"], type = "b", pch = 19, col = COUL["ICLN"],
+     ylim = range(c(plancher[, "Sharpe"], ref[c("MinVar", "SPY"), "Sharpe"])) + c(-.03, .03),
+     xlab = "Plancher sur ICLN (%)", ylab = "Sharpe hors échantillon",
+     main = "Sharpe 2020-2025", cex.main = .85)
+abline(h = ref["MinVar", "Sharpe"], lty = 2, col = "#2166AC")
+abline(h = ref["SPY", "Sharpe"], lty = 3)
+legend("bottomleft", c("MinVar climat", "MinVar", "SPY"), col = c(COUL["ICLN"], "#2166AC", "black"),
+       lty = c(1, 2, 3), pch = c(19, NA, NA), bty = "n", cex = .7)
+plot(pl, plancher[, "Vol. ann. (%)"], type = "b", pch = 19, col = COUL["ICLN"],
+     ylim = range(c(plancher[, "Vol. ann. (%)"], ref[c("MinVar", "SPY"), "Vol. ann. (%)"])) + c(-.5, .5),
+     xlab = "Plancher sur ICLN (%)", ylab = "Volatilité annualisée (%)",
+     main = "Volatilité 2020-2025", cex.main = .85)
+abline(h = ref["MinVar", "Vol. ann. (%)"], lty = 2, col = "#2166AC")
+abline(h = ref["SPY", "Vol. ann. (%)"], lty = 3)
+invisible(dev.off())
+
+## ---------------------------------------------------------------------------
 ## 9. Sauvegarde de tous les résultats (contrat pour le rapport et le dashboard)
 ## ---------------------------------------------------------------------------
 res <- list(
@@ -735,6 +814,7 @@ res <- list(
   portefeuilles = PTF,
   stress = list(chocs_industries = chocs, chocs_actifs = choc_actif,
                 portefeuilles = stress),
+  capm_acwi = capm_acwi, plancher_icln = plancher,
   evenements = EVENEMENTS)
 saveRDS(res, file.path("output", "resultats.rds"))
 writeLines(capture.output(sessionInfo()), file.path("output", "sessionInfo.txt"))
@@ -746,9 +826,14 @@ writeLines(capture.output(sessionInfo()), file.path("output", "sessionInfo.txt")
 ## décimales) et écrits en LaTeX avec une virgule décimale. Aucun calcul
 ## nouveau ici, seulement de l'affichage (passage en %, ratio ES/VaR).
 dir.create(file.path("output", "tableaux"), showWarnings = FALSE)
+## asc() retire les caractères non ASCII des noms de colonnes (é, ², ...) : les
+## recherches par nom fonctionnent ainsi quel que soit l'encodage de la session
+## (UTF-8, latin-1 ou locale C), sans rien changer aux valeurs lues.
+asc <- function(s) gsub("[^ -~]", "", s, useBytes = TRUE)
 lire <- function(nom) {
   x <- read.csv(file.path("output", paste0(nom, ".csv")), colClasses = "character",
-                check.names = FALSE, encoding = "UTF-8")
+                check.names = FALSE)
+  names(x) <- asc(names(x))
   rownames(x) <- x[[1]]; x[-1]
 }
 num <- function(x, d = 2) {                 # 1234.5 -> 1\,234,50 ; négatif -> $-$
@@ -764,8 +849,9 @@ pval <- function(x) { v <- as.numeric(x); if (v < 0.001) "<0,001" else num(v, 3)
 etoiles <- function(x) { v <- as.numeric(x)
   if (v < 0.01) "$^{***}$" else if (v < 0.05) "$^{**}$" else if (v < 0.1) "$^{*}$" else "" }
 ecrire <- function(nom, lignes) {
-  con <- file(file.path("output", "tableaux", nom), open = "w", encoding = "UTF-8")
-  writeLines(c("% Généré par analyse.R (section 10) à partir de output/*.csv", lignes), con)
+  con <- file(file.path("output", "tableaux", nom), open = "wb")   # octets UTF-8 tels quels
+  writeLines(c("% Généré par analyse.R (section 10) à partir de output/*.csv", lignes), con,
+             useBytes = TRUE)
   close(con)
 }
 ligne <- function(...) paste0(paste(c(...), collapse = " & "), " \\\\")
@@ -779,9 +865,9 @@ L <- c("\\begin{tabular}{@{}l*{9}{r}@{}}", TOP,
        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
        " & Moy. (\\%) & Géo. (\\%) & Vol. (\\%) & \\PerEst & \\PerTest & Min (\\%) & Asym. & Kurt. & JB \\\\", MID)
 for (a in TOUS) { r <- d0[a, ]
-  L <- c(L, ligne(a, pct(r[["Moy. ann."]]), pct(r[["Rend. géo. ann."]]), pct(r[["Vol. ann."]]),
-                  pct(d1[a, "Vol. ann."]), pct(d2[a, "Vol. ann."]), pct(r[["Min"]]),
-                  num(r[["Asym."]], 2), num(r[["Kurt."]], 1), num(r[["JB"]], 0))) }
+  L <- c(L, ligne(a, pct(r[[asc("Moy. ann.")]]), pct(r[[asc("Rend. géo. ann.")]]), pct(r[[asc("Vol. ann.")]]),
+                  pct(d1[a, asc("Vol. ann.")]), pct(d2[a, asc("Vol. ann.")]), pct(r[[asc("Min")]]),
+                  num(r[[asc("Asym.")]], 2), num(r[[asc("Kurt.")]], 1), num(r[[asc("JB")]], 0))) }
 ecrire("t_desc.tex", c(L, FIN_T))
 
 ## Mesures de risque
@@ -790,10 +876,10 @@ L <- c("\\begin{tabular}{@{}l*{9}{r}@{}}", TOP,
        " & \\multicolumn{2}{c}{VaR 95\\,\\%} & \\multicolumn{2}{c}{ES 95\\,\\%} & & \\multicolumn{2}{c}{ES 99\\,\\%} & \\multicolumn{2}{c}{Drawdown max.} \\\\",
        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}",
        " & Hist. & Norm. & Hist. & Norm. & ES/VaR & Hist. & Norm. & MDD & Creux \\\\", MID)
-for (a in TOUS) { r <- rk[a, ]; cr <- ddt[a, "Date du creux"]
-  L <- c(L, ligne(a, num(r[["VaR95 hist."]]), num(r[["VaR95 norm."]]), num(r[["ES95 hist."]]),
-                  num(r[["ES95 norm."]]), num(as.numeric(r[["ES95 hist."]]) / as.numeric(r[["VaR95 hist."]])),
-                  num(r[["ES99 hist."]]), num(r[["ES99 norm."]]), num(r[["MDD"]], 1),
+for (a in TOUS) { r <- rk[a, ]; cr <- ddt[a, asc("Date du creux")]
+  L <- c(L, ligne(a, num(r[[asc("VaR95 hist.")]]), num(r[[asc("VaR95 norm.")]]), num(r[[asc("ES95 hist.")]]),
+                  num(r[[asc("ES95 norm.")]]), num(as.numeric(r[[asc("ES95 hist.")]]) / as.numeric(r[[asc("VaR95 hist.")]])),
+                  num(r[[asc("ES99 hist.")]]), num(r[[asc("ES99 norm.")]]), num(r[[asc("MDD")]], 1),
                   paste(substr(cr, 9, 10), substr(cr, 6, 7), substr(cr, 1, 4), sep = "/"))) }
 ecrire("t_risque.tex", c(L, FIN_T))
 
@@ -804,9 +890,9 @@ L <- c("\\begin{tabular}{@{}l*{7}{r}@{}}", TOP,
        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-8}",
        " & VaR (\\%) & Taux (\\%) & $p$ Kupiec & Exceptions & Taux (\\%) & $p$ Kupiec & $p$ Christoffersen \\\\", MID)
 for (a in TOUS)
-  L <- c(L, ligne(a, num(vf[a, "VaR hist. est."]), num(vf[a, "Taux (%)"], 1), pval(vf[a, "p_POF"]),
-                  num(vg[a, "Exceptions"], 0), num(vg[a, "Taux (%)"], 1), pval(vg[a, "p_POF"]),
-                  pval(vg[a, "p_IND"])))
+  L <- c(L, ligne(a, num(vf[a, asc("VaR hist. est.")]), num(vf[a, asc("Taux (%)")], 1), pval(vf[a, asc("p_POF")]),
+                  num(vg[a, asc("Exceptions")], 0), num(vg[a, asc("Taux (%)")], 1), pval(vg[a, asc("p_POF")]),
+                  pval(vg[a, asc("p_IND")])))
 ecrire("t_var_test.tex", c(L, FIN_T))
 
 ## CAPM
@@ -816,10 +902,10 @@ L <- c("\\begin{tabular}{@{}l*{8}{r}@{}}", TOP,
        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
        " & $\\alpha$ ann. (\\%) & $t_{NW}$ & $\\beta$ & $R^2$ & $\\alpha$ ann. (\\%) & $t_{NW}$ & $\\beta$ & $R^2$ \\\\", MID)
 for (a in ACTIFS) { x <- c1[a, ]; y <- c2[a, ]
-  L <- c(L, ligne(a, paste0(num(x[["Alpha ann. (%)"]], 1), etoiles(x[["p NW alpha"]])),
-                  num(x[["t NW alpha"]]), num(x[["Beta"]]), num(x[["R2"]]),
-                  paste0(num(y[["Alpha ann. (%)"]], 1), etoiles(y[["p NW alpha"]])),
-                  num(y[["t NW alpha"]]), num(y[["Beta"]]), num(y[["R2"]]))) }
+  L <- c(L, ligne(a, paste0(num(x[[asc("Alpha ann. (%)")]], 1), etoiles(x[[asc("p NW alpha")]])),
+                  num(x[[asc("t NW alpha")]]), num(x[[asc("Beta")]]), num(x[[asc("R2")]]),
+                  paste0(num(y[[asc("Alpha ann. (%)")]], 1), etoiles(y[[asc("p NW alpha")]])),
+                  num(y[[asc("t NW alpha")]]), num(y[[asc("Beta")]]), num(y[[asc("R2")]]))) }
 ecrire("t_capm.tex", c(L, FIN_T))
 
 ## Fama-French 3 facteurs
@@ -829,9 +915,9 @@ for (k in c("2010_2019", "2020_2025")) {
   t3 <- lire(paste0("tab_ff3_", k)); lib <- if (k == "2010_2019") "\\PerEst" else "\\PerTest"
   for (i in seq_along(ACTIFS)) { a <- ACTIFS[i]; r <- t3[a, ]
     L <- c(L, ligne(if (i == 1) lib else "", a,
-                    paste0(num(r[["Alpha FF3 ann. (%)"]], 1), etoiles(r[["p NW alpha"]])),
-                    num(r[["b MKT"]]), paste0(num(r[["s SMB"]]), " (", num(r[["t SMB"]], 1), ")"),
-                    paste0(num(r[["h HML"]]), " (", num(r[["t HML"]], 1), ")"), num(r[["R2"]]))) }
+                    paste0(num(r[[asc("Alpha FF3 ann. (%)")]], 1), etoiles(r[[asc("p NW alpha")]])),
+                    num(r[[asc("b MKT")]]), paste0(num(r[[asc("s SMB")]]), " (", num(r[[asc("t SMB")]], 1), ")"),
+                    paste0(num(r[[asc("h HML")]]), " (", num(r[[asc("t HML")]], 1), ")"), num(r[[asc("R2")]]))) }
   if (k == "2010_2019") L <- c(L, "\\addlinespace")
 }
 ecrire("t_ff3.tex", c(L, FIN_T))
@@ -841,9 +927,9 @@ ra <- lire("tab_ratios_2010_2025")
 L <- c("\\begin{tabular}{@{}l*{8}{r}@{}}", TOP,
        " & Rend. géo. (\\%) & Vol. (\\%) & Sharpe & Treynor (\\%) & Sortino & Calmar & Sharpe ajusté & IR \\\\", MID)
 for (a in TOUS) { r <- ra[a, ]
-  L <- c(L, ligne(a, num(r[["Rend. ann. (%)"]], 1), num(r[["Vol. ann. (%)"]], 1), num(r[["Sharpe"]]),
-                  num(r[["Treynor (%)"]], 1), num(r[["Sortino"]]), num(r[["Calmar"]]),
-                  num(r[["Sharpe ajusté"]]), num(r[["IR"]]))) }
+  L <- c(L, ligne(a, num(r[[asc("Rend. ann. (%)")]], 1), num(r[[asc("Vol. ann. (%)")]], 1), num(r[[asc("Sharpe")]]),
+                  num(r[[asc("Treynor (%)")]], 1), num(r[[asc("Sortino")]]), num(r[[asc("Calmar")]]),
+                  num(r[[asc("Sharpe ajusté")]]), num(r[[asc("IR")]]))) }
 ecrire("t_ratios.tex", c(L, FIN_T))
 
 ## Portefeuilles : poids, performance hors échantillon, bootstrap, coûts
@@ -858,26 +944,26 @@ for (suff in c("principal", "robustesse")) {
   L <- c("\\begin{tabular}{@{}l*{9}{r}@{}}", TOP,
          " & Rend. (\\%) & Vol. (\\%) & Sharpe & Sortino & MDD (\\%) & VaR 95 (\\%) & ES 95 (\\%) & Taux exc. (\\%) & Sharpe éch. \\\\", MID)
   for (k in rownames(pf)) {
-    se <- if (k %in% rownames(pc)) num(pc[k, "Sharpe dans l'éch."]) else "--"
-    L <- c(L, ligne(k, num(pf[k, "Rend. ann. (%)"], 1), num(pf[k, "Vol. ann. (%)"], 1),
-                    num(pf[k, "Sharpe"]), num(pf[k, "Sortino"]), num(pf[k, "MDD (%)"], 1),
-                    num(pr[k, "VaR95 hist. (%)"]), num(pr[k, "ES95 hist. (%)"]),
-                    num(pr[k, "Taux (%)"], 1), se)) }
+    se <- if (k %in% rownames(pc)) num(pc[k, asc("Sharpe dans l'éch.")]) else "--"
+    L <- c(L, ligne(k, num(pf[k, asc("Rend. ann. (%)")], 1), num(pf[k, asc("Vol. ann. (%)")], 1),
+                    num(pf[k, asc("Sharpe")]), num(pf[k, asc("Sortino")]), num(pf[k, asc("MDD (%)")], 1),
+                    num(pr[k, asc("VaR95 hist. (%)")]), num(pr[k, asc("ES95 hist. (%)")]),
+                    num(pr[k, asc("Taux (%)")], 1), se)) }
   ecrire(paste0("t_oos_", suff, ".tex"), c(L, FIN_T))
 
   b <- lire(paste0("tab_ptf_bootstrap_", suff))
   L <- c("\\begin{tabular}{@{}l*{3}{r}@{}}", TOP,
          "Différence de Sharpe & Écart & IC à 95\\,\\% & $p$ \\\\", MID)
   for (k in rownames(b))
-    L <- c(L, ligne(sub(" - ", " moins ", k, fixed = TRUE), num(b[k, "Diff. Sharpe"], 3),
-                    paste0("[", num(b[k, "IC 2,5 %"]), " ; ", num(b[k, "IC 97,5 %"]), "]"),
-                    num(b[k, "p bootstrap"], 2)))
+    L <- c(L, ligne(sub(" - ", " moins ", k, fixed = TRUE), num(b[k, asc("Diff. Sharpe")], 3),
+                    paste0("[", num(b[k, asc("IC 2,5 %")]), " ; ", num(b[k, asc("IC 97,5 %")]), "]"),
+                    num(b[k, asc("p bootstrap")], 2)))
   ecrire(paste0("t_bootstrap_", suff, ".tex"), c(L, FIN_T))
 
   cc <- c("Sharpe dans l'éch.", "0 pb", "10 pb", "25 pb", "50 pb")
   L <- c("\\begin{tabular}{@{}l*{5}{r}@{}}", TOP,
          " & Sharpe dans l'éch. & 0 pb & 10 pb & 25 pb & 50 pb \\\\", MID)
-  for (k in rownames(pc)) L <- c(L, ligne(k, sapply(cc, function(j) num(pc[k, j], 3))))
+  for (k in rownames(pc)) L <- c(L, ligne(k, sapply(cc, function(j) num(pc[k, asc(j)], 3))))
   ecrire(paste0("t_couts_", suff, ".tex"), c(L, FIN_T))
 }
 
@@ -887,10 +973,10 @@ sc <- c("Politique", "Technologique", "Double", "Confiance")
 L <- c("\\begin{tabular}{@{}l*{5}{r}@{}}", TOP,
        " & Politique & Technologique & Double & Confiance & VaR 99\\,\\% à 1 an \\\\", MID,
        "\\multicolumn{6}{@{}l}{\\emph{Actifs}} \\\\")
-for (a in TOUS) L <- c(L, ligne(a, sapply(sc, function(j) num(sa[a, j], 1)), num(sa[a, "VaR99 1 an norm."], 1)))
+for (a in TOUS) L <- c(L, ligne(a, sapply(sc, function(j) num(sa[a, asc(j)], 1)), num(sa[a, asc("VaR99 1 an norm.")], 1)))
 L <- c(L, "\\addlinespace", "\\multicolumn{6}{@{}l}{\\emph{Portefeuilles (poids estimés sur \\PerEst)}} \\\\")
 for (k in setdiff(rownames(sp), "SPY"))
-  L <- c(L, ligne(k, sapply(sc, function(j) num(sp[k, j], 1)), num(sp[k, "VaR99 1 an norm."], 1)))
+  L <- c(L, ligne(k, sapply(sc, function(j) num(sp[k, asc(j)], 1)), num(sp[k, asc("VaR99 1 an norm.")], 1)))
 ecrire("t_stress.tex", c(L, FIN_T))
 
 ## Annexes : rendements annuels, corrélations, Ljung-Box, rupture, ratios par sous-période
@@ -910,8 +996,8 @@ for (k in c("2010_2019", "2020_2025")) {
 lbt <- lire("tab_ljungbox")
 L <- c("\\begin{tabular}{@{}l*{4}{r}@{}}", TOP,
        " & $Q(10)$ sur $R$ & $p$ & $Q(10)$ sur $R^2$ & $p$ \\\\", MID)
-for (a in TOUS) L <- c(L, ligne(a, num(lbt[a, "Q(10) R"], 1), pval(lbt[a, "p R"]),
-                                num(lbt[a, "Q(10) R²"], 0), pval(lbt[a, "p R²"])))
+for (a in TOUS) L <- c(L, ligne(a, num(lbt[a, 1], 1), pval(lbt[a, 2]),   # Q(10) R, p, Q(10) R², p
+                                num(lbt[a, 3], 0), pval(lbt[a, 4])))
 ecrire("t_ljungbox.tex", c(L, FIN_T))
 
 ru <- lire("tab_capm_rupture_2020")
@@ -924,9 +1010,29 @@ for (k in c("2010_2019", "2020_2025")) {
   t7 <- lire(paste0("tab_ratios_", k))
   L <- c("\\begin{tabular}{@{}l*{7}{r}@{}}", TOP,
          " & Rend. géo. (\\%) & Vol. (\\%) & Sharpe & Treynor (\\%) & Sortino & Calmar & MDD (\\%) \\\\", MID)
-  for (a in TOUS) L <- c(L, ligne(a, num(t7[a, "Rend. ann. (%)"], 1), num(t7[a, "Vol. ann. (%)"], 1),
-                                  num(t7[a, "Sharpe"]), num(t7[a, "Treynor (%)"], 1), num(t7[a, "Sortino"]),
-                                  num(t7[a, "Calmar"]), num(t7[a, "MDD (%)"], 1)))
+  for (a in TOUS) L <- c(L, ligne(a, num(t7[a, asc("Rend. ann. (%)")], 1), num(t7[a, asc("Vol. ann. (%)")], 1),
+                                  num(t7[a, asc("Sharpe")]), num(t7[a, asc("Treynor (%)")], 1), num(t7[a, asc("Sortino")]),
+                                  num(t7[a, asc("Calmar")]), num(t7[a, asc("MDD (%)")], 1)))
   ecrire(paste0("t_ratios_", k, ".tex"), c(L, FIN_T))
 }
+## Robustesse : CAPM contre SPY et contre ACWI
+if (file.exists(file.path("output", "tab_capm_acwi.csv"))) {
+  ca <- lire("tab_capm_acwi")
+  L <- c("\\begin{tabular}{@{}ll*{6}{r}@{}}", TOP,
+         " & & \\multicolumn{3}{c}{Marché : SPY} & \\multicolumn{3}{c}{Marché : ACWI} \\\\",
+         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
+         " & & $\\alpha$ ann. (\\%) & $\\beta$ & $R^2$ & $\\alpha$ ann. (\\%) & $\\beta$ & $R^2$ \\\\", MID)
+  for (per in c("2010-2019", "2020-2025")) {
+    lib <- if (per == "2010-2019") "\\PerEst" else "\\PerTest"
+    for (i in seq_along(ACTIFS)) { r <- ca[paste(per, ACTIFS[i]), ]
+      L <- c(L, ligne(if (i == 1) lib else "", ACTIFS[i],
+                      paste0(num(r[[asc("Alpha SPY (%)")]], 1), etoiles(r[[asc("p NW SPY")]])),
+                      num(r[[asc("Beta SPY")]]), num(r[[asc("R2 SPY")]]),
+                      paste0(num(r[[asc("Alpha ACWI (%)")]], 1), etoiles(r[[asc("p NW ACWI")]])),
+                      num(r[[asc("Beta ACWI")]]), num(r[[asc("R2 ACWI")]]))) }
+    if (per == "2010-2019") L <- c(L, "\\addlinespace")
+  }
+  ecrire("t_capm_acwi.tex", c(L, FIN_T))
+}
+
 cat("\nTerminé. Résultats dans", normalizePath("output"), "\n")
